@@ -174,8 +174,9 @@ export default function AdminLoginPage() {
               Open local admin dashboard
             </button>
             <p className="admin-login-note">
-              Local demo mode is for development only. It has no server-side
-              authentication and must not be used to protect a public deployment.
+              Local demo mode has no server-side authentication. Changes and
+              messages are stored only in this browser; use Supabase for shared,
+              protected portfolio management.
             </p>
           </div>
         ) : (

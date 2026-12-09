@@ -18,7 +18,8 @@ required.
 
 ## Local demo mode
 
-Local mode is the default for development (`npm run dev`). The initial content
+Local mode is the default when `VITE_DATA_PROVIDER` is unset, including Vercel
+production builds. The initial content
 includes the profile and experience details supplied for Prashant. Sample
 skills, projects, education, and certification records are clearly identified
 as examples and can be edited or deleted from the admin dashboard.
@@ -30,17 +31,19 @@ messages. The public contact form saves messages in the same browser.
 
 Portfolio data is stored in this browser's `localStorage`; the demo sign-in
 uses `sessionStorage`. Clearing site data removes saved edits. This mode is
-intended for local development and demonstrations only: browser storage is
-not a database, and the demo sign-in is not server-side security. Do not deploy
+for development and per-browser demonstrations: browser storage is not a
+database, and the demo sign-in is not server-side security. Do not deploy
 `VITE_DATA_PROVIDER=local` as a protected admin system or collect real
-confidential messages with it. Production builds default to Supabase mode so
-an unset provider cannot silently enable demo authentication.
+confidential messages with it. Local mode stores edits and messages only in
+the current visitor's browser, so they are not shared across visitors or
+devices. If Vercel has `VITE_DATA_PROVIDER=supabase` configured, change it to
+`local` (or remove it) and redeploy to match the local demo.
 
 ## Connect Supabase later
 
 The UI uses service modules rather than querying Supabase directly from
 components. Existing Supabase data/auth services and the schema are retained.
-For a protected production deployment, set the following environment
+To use the shared, protected Supabase backend in production, set the following environment
 variables in Vercel under **Project Settings > Environment Variables**:
 
 ```env
@@ -49,20 +52,17 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-Redeploy after changing environment variables. Production builds default to
-Supabase mode if `VITE_DATA_PROVIDER` is omitted; local demo authentication is
-never enabled by default in production. For local Supabase development, add
-the same values to `.env.local`. Apply
+Redeploy after changing environment variables. For local Supabase development,
+add the same values to `.env.local`. Apply
 [`supabase/schema.sql`](./supabase/schema.sql), create the owner Auth user,
 and allowlist its UUID in `public.admin_users` as described below. Never put a
 service-role key in the frontend.
 
 Vercel's [`vercel.json`](./vercel.json) rewrites client-side routes to the Vite
 entry point, so direct navigation and refreshes on `/admin`, `/admin/login`,
-and nested admin routes load the React Router app. Once the Supabase
-environment is configured and an authorized user signs in, `/admin` opens the
-dashboard; without valid production credentials, the route shows a clear
-configuration error rather than exposing the local demo dashboard.
+and nested admin routes load the React Router app. Local mode requires no
+deployment credentials. Supabase mode requires valid production credentials
+and an authorized user to sign in.
 
 The current Supabase schema retains row-level security for published public
 content, admin-only writes, contact-message submission, and private storage.
