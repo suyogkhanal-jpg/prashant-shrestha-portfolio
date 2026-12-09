@@ -118,6 +118,7 @@ export function AuthProvider({ children }) {
       }
     }
 
+    const initialSessionRequestId = ++requestId;
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       window.setTimeout(() => {
         if (active) {
@@ -125,6 +126,37 @@ export function AuthProvider({ children }) {
         }
       }, 0);
     });
+
+    client.auth
+      .getSession()
+      .then(({ data: sessionData, error }) => {
+        if (!active || initialSessionRequestId !== requestId) {
+          return;
+        }
+
+        if (error) {
+          setAuth({
+            status: "error",
+            user: null,
+            error: `Could not restore the administrator session: ${error.message}`,
+          });
+          return;
+        }
+
+        void verifyAdmin(sessionData.session);
+      })
+      .catch((error) => {
+        if (active && initialSessionRequestId === requestId) {
+          setAuth({
+            status: "error",
+            user: null,
+            error:
+              error instanceof Error
+                ? `Could not restore the administrator session: ${error.message}`
+                : "Could not restore the administrator session.",
+          });
+        }
+      });
 
     return () => {
       active = false;

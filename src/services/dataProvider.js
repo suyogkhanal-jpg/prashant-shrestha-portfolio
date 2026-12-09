@@ -1,7 +1,11 @@
 export function getDataMode() {
   const configuredMode = import.meta.env.VITE_DATA_PROVIDER?.trim().toLowerCase();
 
-  if (!configuredMode || configuredMode === "local") {
+  if (!configuredMode) {
+    return import.meta.env.PROD ? "supabase" : "local";
+  }
+
+  if (configuredMode === "local") {
     return "local";
   }
 
