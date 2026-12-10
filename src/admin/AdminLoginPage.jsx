@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext.jsx";
-import { isLocalDataMode } from "../services/dataProvider.js";
 import { signInAdmin, signOutAdmin } from "../services/authService.js";
 
 function AuthSetupError({ error, retry, user }) {
@@ -59,12 +58,11 @@ function AuthSetupError({ error, retry, user }) {
 
 export default function AdminLoginPage() {
   const { status, error: authError, retry, user } = useAuth();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const isLocalMode = isLocalDataMode();
 
   if (status === "authorized") {
     return <Navigate to="/admin" replace />;
@@ -89,27 +87,12 @@ export default function AdminLoginPage() {
     setIsSubmitting(true);
 
     try {
-      await signInAdmin(email, password);
-    } catch (error) {
-      setFormError(
-        error instanceof Error ? error.message : "Sign-in failed unexpectedly.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleLocalSignIn() {
-    setFormError("");
-    setIsSubmitting(true);
-
-    try {
-      await signInAdmin("", "");
+      await signInAdmin(username, password);
     } catch (error) {
       setFormError(
         error instanceof Error
           ? error.message
-          : "Could not open the local demo dashboard.",
+          : "Sign-in failed unexpectedly.",
       );
     } finally {
       setIsSubmitting(false);
@@ -147,9 +130,8 @@ export default function AdminLoginPage() {
         <p className="admin-eyebrow">Private workspace</p>
         <h1 id="admin-login-title">Admin sign-in</h1>
         <p className="admin-login-description">
-          {isLocalMode
-            ? "Open the local demo dashboard to manage content saved in this browser."
-            : "Sign in with an account created by the website owner and allowlisted in Supabase."}
+          This demo stores content in this browser only. Its client-side login
+          is not server-side security.
         </p>
 
         {status === "unauthorized" && (
@@ -163,33 +145,16 @@ export default function AdminLoginPage() {
           </p>
         )}
 
-        {isLocalMode ? (
-          <div className="admin-login-form">
-            <button
-              className="admin-button admin-button-primary"
-              type="button"
-              onClick={handleLocalSignIn}
-              disabled={isSubmitting}
-            >
-              Open local admin dashboard
-            </button>
-            <p className="admin-login-note">
-              Local demo mode has no server-side authentication. Changes and
-              messages are stored only in this browser; use Supabase for shared,
-              protected portfolio management.
-            </p>
-          </div>
-        ) : (
-          <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label htmlFor="admin-email">Email address</label>
+        <form className="admin-login-form" onSubmit={handleSubmit}>
+          <label htmlFor="admin-username">Username</label>
           <input
-            id="admin-email"
-            name="email"
-            type="email"
+            id="admin-username"
+            name="username"
+            type="text"
             autoComplete="username"
             autoCapitalize="none"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             required
           />
 
@@ -211,8 +176,7 @@ export default function AdminLoginPage() {
           >
             {isSubmitting ? "Signing in…" : "Sign in"}
           </button>
-          </form>
-        )}
+        </form>
 
         {status === "unauthorized" && (
           <button
@@ -224,12 +188,10 @@ export default function AdminLoginPage() {
             {isSigningOut ? "Signing out…" : "Sign out of this account"}
           </button>
         )}
-        {!isLocalMode && (
-          <p className="admin-login-note">
-            Admin accounts are created by the website owner in Supabase. Public
-            registration is not available.
-          </p>
-        )}
+        <p className="admin-login-note">
+          Default login is admin / admin. This client-side check is visible in
+          the browser and is not secure authentication.
+        </p>
       </section>
     </main>
   );

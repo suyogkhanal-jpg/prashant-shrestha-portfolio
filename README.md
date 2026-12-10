@@ -1,8 +1,8 @@
 # Prashant Shrestha Portfolio
 
-A responsive React and Vite portfolio with a browser-local content manager.
-It runs without Supabase credentials; the service layer can be switched to
-Supabase later.
+A responsive React and Vite portfolio with a localStorage-backed content
+manager. The site does not require Supabase, database credentials, or any
+external data service to run.
 
 ## Run locally
 
@@ -13,103 +13,42 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. No `.env` file or external service is
-required.
+The public portfolio works without environment variables. Open `/admin/login`
+and sign in with the default username `admin` and password `admin`. You can
+override them with `VITE_ADMIN_USERNAME` and `VITE_ADMIN_PASSWORD`.
 
-## Local demo mode
+## Admin Panel and saved content
 
-Local mode is the default when `VITE_DATA_PROVIDER` is unset, including Vercel
-production builds. The initial content
-includes the profile and experience details supplied for Prashant. Sample
-skills, projects, education, and certification records are clearly identified
-as examples and can be edited or deleted from the admin dashboard.
+Open `/admin/login` and sign in with the configured credentials. The
+Admin Panel supports profile details and media, experience, skills, projects,
+education, certifications and achievements, social links, and contact
+messages. Creates, edits, and deletes are written to localStorage and remain
+after a page refresh on the same browser and site origin.
 
-Open `/admin/login` and choose **Open local admin dashboard**. The dashboard
-can edit the profile, manage experience, skills, projects, education,
-certifications/training/achievements, social links, and review contact
-messages. The public contact form saves messages in the same browser.
+This is browser-local storage, not a shared database: edits are visible only in
+the browser that made them. They do not update the portfolio for other visitors
+or browsers, and clearing site data removes them. Browser storage limits also
+apply.
 
-Portfolio data is stored in this browser's `localStorage`; the demo sign-in
-uses `sessionStorage`. Clearing site data removes saved edits. This mode is
-for development and per-browser demonstrations: browser storage is not a
-database, and the demo sign-in is not server-side security. Do not deploy
-`VITE_DATA_PROVIDER=local` as a protected admin system or collect real
-confidential messages with it. Local mode stores edits and messages only in
-the current visitor's browser, so they are not shared across visitors or
-devices. If Vercel has `VITE_DATA_PROVIDER=supabase` configured, change it to
-`local` (or remove it) and redeploy to match the local demo.
+The username/password check is client-side, and Vite `VITE_*` values are
+included in browser JavaScript. This gate is for a local demo only; it is not
+secure authentication and must not protect confidential content.
 
-## Connect Supabase later
+## Vercel
 
-The UI uses service modules rather than querying Supabase directly from
-components. Existing Supabase data/auth services and the schema are retained.
-To use the shared, protected Supabase backend in production, set the following environment
-variables in Vercel under **Project Settings > Environment Variables**:
+Deploy the Vite app normally; no Supabase or database environment variables are
+needed. Default credentials are `admin` / `admin`; set
+`VITE_ADMIN_USERNAME` and `VITE_ADMIN_PASSWORD` in Vercel to override them.
+The static site still stores each visitor's edits in
+that visitor's browser, not in Vercel or a shared database. The values used for
+the client-side login are visible to site visitors.
 
-```env
-VITE_DATA_PROVIDER=supabase
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-```
+## Future database integration
 
-Redeploy after changing environment variables. For local Supabase development,
-add the same values to `.env.local`. Apply
-[`supabase/schema.sql`](./supabase/schema.sql), create the owner Auth user,
-and allowlist its UUID in `public.admin_users` as described below. Never put a
-service-role key in the frontend.
-
-Vercel's [`vercel.json`](./vercel.json) rewrites client-side routes to the Vite
-entry point, so direct navigation and refreshes on `/admin`, `/admin/login`,
-and nested admin routes load the React Router app. Local mode requires no
-deployment credentials. Supabase mode requires valid production credentials
-and an authorized user to sign in.
-
-The current Supabase schema retains row-level security for published public
-content, admin-only writes, contact-message submission, and private storage.
-Social links are read from a public `settings` row with `setting_key` set to
-`social_links` and `setting_value` shaped like
-`[{"label":"Website","url":"https://example.com"}]`.
-Local profile/CV and project-image uploads use browser data storage; the admin
-upload UI is not yet connected to Supabase Storage.
-
-### Supabase admin setup
-
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
-2. Disable public sign-ups and create or invite the owner account through the
-   Supabase dashboard.
-3. Find the user's UUID in Authentication > Users, then add it using the SQL
-   Editor as the project owner:
-
-   ```sql
-   insert into public.admin_users (user_id)
-   values ('<AUTH_USER_UUID>');
-   ```
-
-4. Configure the environment variables above and restart Vite. Supabase
-   Authentication verifies admin membership through `is_admin()`; RLS policies
-   remain authoritative.
-
-Supabase Storage buckets are private. Public reads are allowed only for media
-referenced by published records; only authorized admins can manage files.
-
-## Structure
-
-```text
-src/
-  admin/       Admin pages and field definitions
-  components/  Reusable UI components
-  contexts/    Shared React context
-  hooks/       Data-loading hooks
-  lib/         Supabase client
-  pages/       Public portfolio page
-  services/    Local storage and Supabase data/auth services
-  utils/       Shared validation helpers
-  App.jsx
-  index.css
-  main.jsx
-supabase/
-  schema.sql
-```
+The portfolio and Admin Panel use service modules as a data boundary. The
+Supabase schema in [`supabase/schema.sql`](./supabase/schema.sql) is retained
+as a reference for a future server-backed provider, but the current app does
+not import the Supabase SDK or make external database requests.
 
 ## Build and preview
 
@@ -125,6 +64,6 @@ you are ready:
 
 ```sh
 git add .
-git commit -m "Add local portfolio demo mode"
+git commit -m "Use local storage for portfolio content"
 git push origin main
 ```

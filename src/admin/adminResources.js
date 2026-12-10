@@ -68,8 +68,7 @@ export const collectionDefinitions = {
   },
   projects: {
     title: "Projects",
-    description:
-      "Manage project details, links, and local demo images.",
+    description: "Manage project details, links, and persistent project images.",
     displayField: "title",
     secondaryFields: ["technologies"],
     fields: [
@@ -92,7 +91,7 @@ export const collectionDefinitions = {
         name: "image_path",
         label: "Project image",
         type: "image",
-        help: "JPEG, PNG, or WebP up to 512 KB. Stored in this browser in local demo mode.",
+        help: "JPEG, PNG, or WebP up to 512 KB. Images are stored in this browser only.",
       },
       {
         name: "is_featured",

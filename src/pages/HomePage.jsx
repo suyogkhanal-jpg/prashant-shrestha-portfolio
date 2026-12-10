@@ -8,22 +8,26 @@ import {
   Download,
   GraduationCap,
   Mail,
+  Menu,
   MapPin,
+  Moon,
   Phone,
   Sparkles,
-  UserRound,
+  Sun,
+  X,
 } from "lucide-react";
 import EmptyState from "../components/EmptyState.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
+import profilePhoto from "../assets/profile-photo.jpeg";
 import usePortfolio from "../hooks/usePortfolio.js";
-import { isLocalDataMode } from "../services/dataProvider.js";
 import { submitContactMessage } from "../services/messageService.js";
 
 const navigation = [
-  ["About", "#about"],
-  ["Experience", "#experience"],
-  ["Skills", "#skills"],
+  ["Home", "#top"],
+  ["About Me", "#about"],
   ["Projects", "#projects"],
+  ["Skills", "#skills"],
+  ["Experience", "#experience"],
   ["Education", "#education"],
   ["Recognition", "#recognition"],
   ["Contact", "#contact"],
@@ -494,7 +498,37 @@ function ContactForm() {
 export default function HomePage() {
   const { portfolio, error, isLoading, retry } = usePortfolio();
   const reduceMotion = useReducedMotion();
+  const [theme, setTheme] = useState(
+    () =>
+      window.localStorage.getItem("portfolio-theme") === "light"
+        ? "light"
+        : "dark",
+  );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const profileForMetadata = portfolio?.profile;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "light" ? "#f7f8f5" : "#111312");
+    window.localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+
+    function closeMenuOnEscape(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", closeMenuOnEscape);
+    return () => window.removeEventListener("keydown", closeMenuOnEscape);
+  }, [isMenuOpen]);
 
   useEffect(() => {
     if (!profileForMetadata) {
@@ -540,6 +574,7 @@ export default function HomePage() {
     socialLinks,
   } = portfolio;
   const initials = getInitials(profile.full_name);
+  const portraitImage = profile.profileImageUrl || profilePhoto;
   const nameParts = profile.full_name.trim().split(/\s+/);
   const firstLine = nameParts.slice(0, -1).join(" ") || nameParts[0];
   const lastLine = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
@@ -563,24 +598,51 @@ export default function HomePage() {
             <span className="brand-mark">{initials}</span>
             <span className="brand-name">{profile.full_name}</span>
           </a>
-          <nav className="main-nav" aria-label="Main navigation">
+          <nav
+            id="primary-navigation"
+            className={`main-nav${isMenuOpen ? " is-open" : ""}`}
+            aria-label="Main navigation"
+          >
             {navigation.map(([label, href]) => (
-              <a key={href} href={href}>
+              <a key={href} href={href} onClick={() => setIsMenuOpen(false)}>
                 {label}
               </a>
             ))}
           </nav>
+          <div className="header-actions">
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-pressed={theme === "light"}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? (
+                <Sun size={17} aria-hidden="true" />
+              ) : (
+                <Moon size={17} aria-hidden="true" />
+              )}
+              <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+            </button>
+            <button
+              className="mobile-menu-button"
+              type="button"
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMenuOpen}
+              aria-controls="primary-navigation"
+              onClick={() => setIsMenuOpen((open) => !open)}
+            >
+              {isMenuOpen ? (
+                <X size={20} aria-hidden="true" />
+              ) : (
+                <Menu size={20} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       <main id="main-content">
-        {isLocalDataMode() && (
-          <aside className="demo-mode-banner">
-            <strong>Local demo mode:</strong> edits are saved in this browser.
-            Entries marked “Sample” are placeholders; replace or remove them
-            before sharing as factual portfolio content.
-          </aside>
-        )}
         <section className="hero section-shell" id="top" aria-labelledby="hero-title">
           <motion.div
             className="hero-copy"
@@ -629,26 +691,14 @@ export default function HomePage() {
 
           <div
             className="hero-portrait"
-            aria-label={
-              profile.profileImageUrl
-                ? `Profile photo of ${profile.full_name}`
-                : "Profile photo not yet provided"
-            }
+            aria-label={`Profile photo of ${profile.full_name}`}
           >
             <div className="portrait-frame">
-              {profile.profileImageUrl ? (
-                <img
-                  className="portrait-image"
-                  src={profile.profileImageUrl}
-                  alt={`Portrait of ${profile.full_name}`}
-                />
-              ) : (
-                <div className="portrait-placeholder">
-                  <UserRound size={74} strokeWidth={1} aria-hidden="true" />
-                  <span>Profile photo</span>
-                  <span>not provided</span>
-                </div>
-              )}
+              <img
+                className="portrait-image"
+                src={portraitImage}
+                alt={`Portrait of ${profile.full_name}`}
+              />
               <div className="portrait-caption">
                 <span className="caption-label">CURRENT ROLE</span>
                 <strong>{currentRole?.position || profile.professional_title}</strong>

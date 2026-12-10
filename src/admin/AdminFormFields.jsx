@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { isLocalDataMode } from "../services/dataProvider.js";
 import { readLocalFileAsDataUrl } from "../utils/localFile.js";
 
 export function getFormValues(fields, record) {
@@ -72,21 +71,16 @@ export function serializeFormValues(fields, values) {
   );
 }
 
-export default function AdminField({ definition, value, onChange, formId }) {
+export default function AdminField({
+  definition,
+  value,
+  onChange,
+  formId,
+}) {
   const [fileError, setFileError] = useState("");
   const fieldId = `${formId}-${definition.name}`;
 
   if (definition.type === "image") {
-    if (!isLocalDataMode()) {
-      return (
-        <p className="admin-form-note">
-          Project image uploads are available in local demo mode. Supabase
-          Storage uploads can be connected when backend media management is
-          configured.
-        </p>
-      );
-    }
-
     return (
       <div className="admin-form-field admin-local-image-field">
         <label htmlFor={fieldId}>{definition.label}</label>

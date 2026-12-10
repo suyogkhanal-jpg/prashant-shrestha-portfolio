@@ -8,7 +8,6 @@ import {
   fetchAdminProfile,
   saveAdminProfile,
 } from "../services/adminContentService.js";
-import { isLocalDataMode } from "../services/dataProvider.js";
 import { readLocalFileAsDataUrl } from "../utils/localFile.js";
 
 export default function AdminProfilePage() {
@@ -91,6 +90,10 @@ export default function AdminProfilePage() {
     }
   }
 
+  function removeMedia(name) {
+    setMediaValues((current) => ({ ...current, [name]: "" }));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
@@ -99,9 +102,7 @@ export default function AdminProfilePage() {
 
     try {
       const values = serializeFormValues(profileFields, formValues);
-      if (isLocalDataMode()) {
-        Object.assign(values, mediaValues);
-      }
+      Object.assign(values, mediaValues);
       const savedProfile = await saveAdminProfile(profile?.id, values);
       setProfile(savedProfile);
       setFormValues(getFormValues(profileFields, savedProfile));
@@ -127,7 +128,7 @@ export default function AdminProfilePage() {
           <h2>Personal profile</h2>
           <p>
             Update the public profile, About Me content, and contact details.
-            Local demo mode also supports a profile photo and CV PDF.
+            Profile photos and CVs are stored with the selected data provider.
           </p>
         </div>
       </div>
@@ -176,79 +177,76 @@ export default function AdminProfilePage() {
               />
             ))}
           </div>
-          {isLocalDataMode() && (
-            <div className="admin-local-media-grid">
-              <div className="admin-form-field">
-                <label htmlFor="profile-photo">Profile photo</label>
-                <input
-                  id="profile-photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => {
-                    void handleMediaSelection(
-                      "profile_image_path",
-                      event.target.files?.[0],
-                    );
-                    event.target.value = "";
-                  }}
-                />
-                <small>JPEG, PNG, or WebP up to 512 KB.</small>
-                {mediaValues.profile_image_path && (
-                  <div className="admin-local-image-preview">
-                    <img
-                      src={mediaValues.profile_image_path}
-                      alt="Current profile preview"
-                    />
-                    <button
-                      className="admin-text-button admin-text-danger"
-                      type="button"
-                      onClick={() =>
-                        setMediaValues((current) => ({
-                          ...current,
-                          profile_image_path: "",
-                        }))
-                      }
-                    >
-                      Remove photo
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="admin-form-field">
-                <label htmlFor="profile-cv">CV (PDF)</label>
-                <input
-                  id="profile-cv"
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(event) => {
-                    void handleMediaSelection("cv_path", event.target.files?.[0]);
-                    event.target.value = "";
-                  }}
-                />
-                <small>PDF up to 512 KB.</small>
-                {mediaValues.cv_path && (
-                  <div className="admin-media-actions">
-                    <a
-                      className="admin-link"
-                      href={mediaValues.cv_path}
-                      download="prashant-shrestha-cv.pdf"
-                    >
-                      Download current CV
-                    </a>
-                    <button
-                      className="admin-text-button admin-text-danger"
-                      type="button"
-                      onClick={() =>
-                        setMediaValues((current) => ({ ...current, cv_path: "" }))
-                      }
-                    >
-                      Remove CV
-                    </button>
-                  </div>
-                )}
-              </div>
+          <div className="admin-local-media-grid">
+            <div className="admin-form-field">
+              <label htmlFor="profile-photo">Profile photo</label>
+              <input
+                id="profile-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => {
+                  void handleMediaSelection(
+                    "profile_image_path",
+                    event.target.files?.[0],
+                  );
+                  event.target.value = "";
+                }}
+              />
+              <small>
+                JPEG, PNG, or WebP up to 512 KB. Saved in this browser only.
+              </small>
+              {mediaValues.profile_image_path && (
+                <div className="admin-local-image-preview">
+                  <img
+                    src={mediaValues.profile_image_path}
+                    alt="Current profile preview"
+                  />
+                  <button
+                    className="admin-text-button admin-text-danger"
+                    type="button"
+                    onClick={() => removeMedia("profile_image_path")}
+                  >
+                    Remove photo
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+            <div className="admin-form-field">
+              <label htmlFor="profile-cv">CV (PDF)</label>
+              <input
+                id="profile-cv"
+                type="file"
+                accept="application/pdf"
+                onChange={(event) => {
+                  void handleMediaSelection("cv_path", event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+              <small>
+                PDF up to 512 KB. Saved in this browser only.
+              </small>
+              {mediaValues.cv_path && (
+                <div className="admin-media-actions">
+                  <a
+                    className="admin-link"
+                    href={mediaValues.cv_path}
+                    target="_blank"
+                    rel="noreferrer"
+                    download="prashant-shrestha-cv.pdf"
+                  >
+                    Download current CV
+                  </a>
+                  <button
+                    className="admin-text-button admin-text-danger"
+                    type="button"
+                    onClick={() => removeMedia("cv_path")}
+                  >
+                    Remove CV
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
           {formError && (
             <p className="admin-alert" role="alert">
               {formError}

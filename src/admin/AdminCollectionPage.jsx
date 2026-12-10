@@ -11,15 +11,10 @@ import {
   deletePortfolioRecord,
   updatePortfolioRecord,
 } from "../services/adminContentService.js";
-import { isLocalDataMode } from "../services/dataProvider.js";
 
 export default function AdminCollectionPage({ table }) {
   const definition = collectionDefinitions[table];
-  const fields = definition
-    ? definition.fields.filter(
-        (field) => field.type !== "image" || isLocalDataMode(),
-      )
-    : [];
+  const fields = definition ? definition.fields : [];
   const { records, error, isLoading, retry } = useAdminCollection(table);
   const [editingRecord, setEditingRecord] = useState(null);
   const [formValues, setFormValues] = useState({});
